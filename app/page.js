@@ -628,16 +628,23 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Bottom-Left Scroll Cue */}
-        <a href="#about" className="hero-scroll-cue" aria-label="Scroll to explore ARVYON">
-          <span className="scroll-mouse">
+        {/* Bottom-Left Smooth-Scroll Ecosystem Pill */}
+        <button
+          type="button"
+          className="hero-scroll-cue"
+          aria-label="Discover the Ecosystem — Scroll to explore ARVYON"
+          onClick={() => {
+            document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
+          <span className="scroll-mouse" aria-hidden="true">
             <i />
           </span>
           <div>
             <strong>Discover the Ecosystem</strong>
-            <small>Scroll to explore builds, labs &amp; ventures</small>
+            <small>Scroll to explore ARVYON</small>
           </div>
-        </a>
+        </button>
 
         {/* Bottom-Right Interactive Division Preview Card */}
         <div className="card">
@@ -673,6 +680,13 @@ export default function HomePage() {
             <br />
             {currentDivision.desc}
           </p>
+          <button
+            type="button"
+            className="card-explore-link"
+            onClick={() => setSelectedDivision(currentDivision)}
+          >
+            Explore {currentDivision.name.replace("ARVYON ", "")} →
+          </button>
         </div>
       </header>
 
