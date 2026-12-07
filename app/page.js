@@ -547,21 +547,25 @@ export default function HomePage() {
       <div className="cur" ref={cursorRef} />
 
       {/* TOP HERO NAVBAR */}
-      <nav className={navVisible ? "" : "nav-hidden"}>
-        <a href="#top">Home</a>
-        <a href="#about">About</a>
-        <a href="#divisions">Divisions</a>
-        <a href="#verticals">Verticals</a>
-        <a href="#programs">Programs</a>
-        <a href="#process">Process</a>
-        <button
-          type="button"
-          className="nav-cta"
-          onClick={() => openInquiryWithInterest("")}
-        >
-          Start a Project
-        </button>
-      </nav>
+   <nav className={navVisible ? "" : "nav-hidden"}>
+  <a href="#top" className="nav-brand">
+    ARVYON
+  </a>
+  <span className="nav-sep" aria-hidden="true" />
+  <a href="#about">Home</a>
+  <a href="#about">About</a>
+  <a href="#divisions">Divisions</a>
+  <a href="#verticals">Verticals</a>
+  <a href="#programs">Programs</a>
+  <a href="#process">Process</a>
+  <button
+    type="button"
+    className="nav-cta"
+    onClick={() => openInquiryWithInterest("")}
+  >
+    Start a Project
+  </button>
+</nav>
 
       {/* FLOATING QUICK-ACTION BAR (VISIBLE ON SCROLL) */}
       <div className={`quick-dock${!navVisible ? " is-shown" : ""}`}>
