@@ -275,7 +275,7 @@ const PROJECTS = [
 
 
 const IMPACT_METRICS = [
-  { value: "06", label: "Connected Divisions", sub: "From R&D labs to venture launch" },
+  { value: "06", label: "Connected Ecosytems", sub: "Hardware, software, R&D & venture launch" },
   { value: "360°", label: "Learn → Build → Launch", sub: "End-to-end execution framework" },
   { value: "100%", label: "Hands-On Outcomes", sub: "Working prototypes & live deployments" },
   { value: "24/7", label: "Builder Ecosystem", sub: "Students, mentors, colleges & startups" },
@@ -602,28 +602,19 @@ return (
         
       </nav>
 
-      {/* SMALL DEVICES THREE-LINE (HAMBURGER) MENU */}
+    {/* SMALL DEVICES THREE-LINE (HAMBURGER) MENU */}
       <div className={`mobile-nav${navVisible ? "" : " nav-hidden"}`}>
-        <div className="mobile-nav-bar">
-          <a
-            href="#top"
-            className="mobile-brand"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            ARVYON
-          </a>
-          <button
-            type="button"
-            className={`hamburger-btn${mobileMenuOpen ? " is-open" : ""}`}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        </div>
+        <button
+          type="button"
+          className={`hamburger-btn${mobileMenuOpen ? " is-open" : ""}`}
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
 
         {mobileMenuOpen && (
           <div className="mobile-nav-drawer">
@@ -631,6 +622,7 @@ return (
             <a href="#divisions" onClick={() => setMobileMenuOpen(false)}>Ecosystem</a>
             <a href="#verticals" onClick={() => setMobileMenuOpen(false)}>Capabilities</a>
             <a href="#programs" onClick={() => setMobileMenuOpen(false)}>Programs</a>
+            <a href="#projects" onClick={() => setMobileMenuOpen(false)}>Projects</a>
             <a href="#process" onClick={() => setMobileMenuOpen(false)}>Process</a>
             <button
               type="button"
