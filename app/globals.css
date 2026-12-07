@@ -454,8 +454,10 @@ nav.desktop-nav .nav-cta:hover {
 .hero-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 6px 18px;
   border-radius: 99px;
   background: rgba(0, 180, 240, 0.1);
   border: 1px solid rgba(0, 180, 240, 0.32);
@@ -467,12 +469,35 @@ nav.desktop-nav .nav-cta:hover {
   margin-bottom: 14px;
 }
 
+.eyebrow-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-eyebrow .live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00b4f0;
+  box-shadow: 0 0 0 4px rgba(0, 180, 240, 0.25);
+  flex-shrink: 0;
+}
+
+.eyebrow-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .hero-eyebrow .live-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #00b4f0;
   box-shadow: 0 0 0 4px rgba(0, 180, 240, 0.25);
+  flex-shrink: 0;
 }
 
 .hero-brand h1 {

@@ -675,10 +675,21 @@ return (
         <div className="hero-grid-bg" aria-hidden="true" />
 
         <div className="hero-brand">
-          <span className="hero-eyebrow">
-            <i className="live-dot" aria-hidden="true" />
-            Technology • Innovation • Ventures
+       <span className="hero-eyebrow">
+            <span className="eyebrow-item">
+              <i className="live-dot" aria-hidden="true" />
+              Technology
+            </span>
+            <span className="eyebrow-item">
+              <i className="live-dot" aria-hidden="true" />
+              Innovation
+            </span>
+            <span className="eyebrow-item">
+              <i className="live-dot" aria-hidden="true" />
+              Ventures
+            </span>
           </span>
+
           <h1 className="serif">ARVYON</h1>
           <div className="hero-divider" aria-hidden="true" />
           <p className="hero-sub">Build Beyond Boundaries.</p>
