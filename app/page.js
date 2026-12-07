@@ -203,6 +203,8 @@ const FLAGSHIP_PROGRAMS = [
   },
 ];
 
+
+
 const IMPACT_METRICS = [
   { value: "06", label: "Connected Divisions", sub: "From R&D labs to venture launch" },
   { value: "360°", label: "Learn → Build → Launch", sub: "End-to-end execution framework" },
@@ -253,19 +255,6 @@ const MARQUEE_TEXT =
 
 const LOGO_SRC = "/logo.png";
 
-const INTEREST_OPTIONS = [
-  "Product / Web / App Development",
-  "IoT & Edge AI Bootcamp",
-  "Full-Stack Product Engineering Sprint",
-  "Zero-to-One Prototype & Venture Lab",
-  "Institutional Workshop / Bootcamp",
-  "Student Bootcamp / Career Guidance",
-  "Startup Mentoring / ARVYON Ventures",
-  "Cybersecurity Audit / Training",
-  "Sponsorship / Community Partnership",
-];
-
-// Opens Gmail compose directly in a new tab with pre-filled details
 function buildGmailComposeUrl({ subject = "", body = "" } = {}) {
   const params = new URLSearchParams({
     view: "cm",
@@ -283,6 +272,7 @@ export default function HomePage() {
   const [activeAudience, setActiveAudience] = useState("students");
   const [bannerVisible, setBannerVisible] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDivIdx, setActiveDivIdx] = useState(-1);
 
   // Newsletter state
@@ -296,13 +286,11 @@ export default function HomePage() {
     name: "",
     email: "",
     organization: "",
-    interest: "",
+    interest: "Product / Web / App Development",
     message: "",
   });
-  const [customInterest, setCustomInterest] = useState("");
   const [inquiryStatus, setInquiryStatus] = useState("idle");
 
-  // Refs
   const cursorRef = useRef(null);
   const aboutRef = useRef(null);
   const railRef = useRef(null);
@@ -310,44 +298,6 @@ export default function HomePage() {
   const panelRefs = useRef([]);
   const panelBigRefs = useRef([]);
   const footerBannerRef = useRef(null);
-
-  const isCustomInterest = inquiryForm.interest === "Other";
-  const resolvedInterest = isCustomInterest
-    ? customInterest.trim() || "Other Inquiry"
-    : inquiryForm.interest || "General Inquiry";
-
-  // Continuous auto-slide for Verticals rail (pauses ONLY when hovering over .rail cards/tabs)
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-
-    let rafId;
-    let exactScroll = rail.scrollLeft;
-    const speed = 0.75;
-
-    const step = () => {
-      if (!isRailPausedRef.current) {
-        if (Math.abs(rail.scrollLeft - exactScroll) > 3) {
-          exactScroll = rail.scrollLeft;
-        }
-
-        exactScroll += speed;
-
-        if (exactScroll + rail.clientWidth >= rail.scrollWidth - 2) {
-          exactScroll = 0;
-        }
-
-        rail.scrollLeft = exactScroll;
-      } else {
-        exactScroll = rail.scrollLeft;
-      }
-
-      rafId = requestAnimationFrame(step);
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
 
   // Hero card 5-second auto-advance
   useEffect(() => {
@@ -357,11 +307,35 @@ export default function HomePage() {
     return () => clearTimeout(timer);
   }, [slideIdx]);
 
+  // Slow continuous auto-slide animation for the Verticals rail
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    let rafId;
+    const speed = 0.55;
+
+    const step = () => {
+      if (!isRailPausedRef.current) {
+        rail.scrollLeft += speed;
+        if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2) {
+          rail.scrollTo({ left: 0, behavior: "smooth" });
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
   // Scroll-driven navbar visibility, about word reveal, active division dot & parallax
   useEffect(() => {
     const handleScroll = () => {
       const scrollTop = window.scrollY;
-      setNavVisible(scrollTop < window.innerHeight * 0.55);
+      const onFirstPage = scrollTop < window.innerHeight * 0.55;
+      setNavVisible(onFirstPage);
+      if (!onFirstPage) setMobileMenuOpen(false);
 
       if (aboutRef.current) {
         const r = aboutRef.current.getBoundingClientRect();
@@ -422,12 +396,13 @@ export default function HomePage() {
     return () => observer.disconnect();
   }, []);
 
-  // Close modals on Escape key
+  // Close modals & mobile drawer on Escape key
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
         setSelectedDivision(null);
         setInquiryOpen(false);
+        setMobileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -459,28 +434,22 @@ export default function HomePage() {
     };
   }, []);
 
-  const openInquiryWithInterest = (interest = "") => {
+  const openInquiryWithInterest = (interest) => {
     setSelectedDivision(null);
+    setMobileMenuOpen(false);
     setInquiryStatus("idle");
-    if (!interest) {
-      setInquiryForm((prev) => ({ ...prev, interest: "" }));
-      setCustomInterest("");
-    } else if (INTEREST_OPTIONS.includes(interest)) {
+    if (interest) {
       setInquiryForm((prev) => ({ ...prev, interest }));
-      setCustomInterest("");
-    } else {
-      setInquiryForm((prev) => ({ ...prev, interest: "Other" }));
-      setCustomInterest(interest);
     }
     setInquiryOpen(true);
   };
 
   const getPrefilledGmailUrl = () =>
     buildGmailComposeUrl({
-      subject: `ARVYON Inquiry — ${resolvedInterest}`,
+      subject: `ARVYON Inquiry — ${inquiryForm.interest}`,
       body: `Name: ${inquiryForm.name}\nEmail: ${inquiryForm.email}\nOrganization / College: ${
         inquiryForm.organization || "N/A"
-      }\nArea of Interest: ${resolvedInterest}\n\nProject / Message:\n${inquiryForm.message}`,
+      }\nArea of Interest: ${inquiryForm.interest}\n\nProject / Message:\n${inquiryForm.message}`,
     });
 
   const handleInquirySubmit = async (e) => {
@@ -494,9 +463,8 @@ export default function HomePage() {
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             access_key: WEB3FORMS_KEY,
-            subject: `ARVYON Inquiry: ${resolvedInterest}`,
+            subject: `ARVYON Inquiry: ${inquiryForm.interest}`,
             ...inquiryForm,
-            interest: resolvedInterest,
           }),
         });
         setInquiryStatus("success");
@@ -546,26 +514,58 @@ export default function HomePage() {
     <>
       <div className="cur" ref={cursorRef} />
 
-      {/* TOP HERO NAVBAR */}
-   <nav className={navVisible ? "" : "nav-hidden"}>
-  <a href="#top" className="nav-brand">
-    ARVYON
-  </a>
-  <span className="nav-sep" aria-hidden="true" />
-  <a href="#about">Home</a>
-  <a href="#about">About</a>
-  <a href="#divisions">Divisions</a>
-  <a href="#verticals">Verticals</a>
-  <a href="#programs">Programs</a>
-  <a href="#process">Process</a>
-  <button
-    type="button"
-    className="nav-cta"
-    onClick={() => openInquiryWithInterest("")}
-  >
-    Start a Project
-  </button>
-</nav>
+      {/* PC & TABLET FULL NAVIGATION BAR */}
+      <nav className={`desktop-nav${navVisible ? "" : " nav-hidden"}`}>
+        <span className="nav-brand">ARVYON</span>
+        <span className="nav-sep" aria-hidden="true" />
+        <a href="#about">About</a>
+        <a href="#divisions">Ecosystem</a>
+        <a href="#verticals">Capabilities</a>
+        <a href="#programs">Programs</a>
+        <a href="#process">Process</a>
+        
+      </nav>
+
+      {/* SMALL DEVICES THREE-LINE (HAMBURGER) MENU */}
+      <div className={`mobile-nav${navVisible ? "" : " nav-hidden"}`}>
+        <div className="mobile-nav-bar">
+          <a
+            href="#top"
+            className="mobile-brand"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            ARVYON
+          </a>
+          <button
+            type="button"
+            className={`hamburger-btn${mobileMenuOpen ? " is-open" : ""}`}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="mobile-nav-drawer">
+            <a href="#about" onClick={() => setMobileMenuOpen(false)}>About</a>
+            <a href="#divisions" onClick={() => setMobileMenuOpen(false)}>Ecosystem</a>
+            <a href="#verticals" onClick={() => setMobileMenuOpen(false)}>Capabilities</a>
+            <a href="#programs" onClick={() => setMobileMenuOpen(false)}>Programs</a>
+            <a href="#process" onClick={() => setMobileMenuOpen(false)}>Process</a>
+            <button
+              type="button"
+              className="btn solid mobile-drawer-cta"
+              onClick={() => openInquiryWithInterest("Product / Web / App Development")}
+            >
+              Start a Project
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* FLOATING QUICK-ACTION BAR (VISIBLE ON SCROLL) */}
       <div className={`quick-dock${!navVisible ? " is-shown" : ""}`}>
@@ -573,22 +573,21 @@ export default function HomePage() {
           ARVYON
         </a>
         <span className="dock-sep" />
-        <a href="#divisions">Divisions</a>
+        <a href="#top">Home</a>
+        <a href="#divisions">Ecosystem</a>
+        <a href="#verticals">Capabilities</a>
         <a href="#programs">Programs</a>
         <button
           type="button"
           className="dock-btn"
-          onClick={() => openInquiryWithInterest("")}
+          onClick={() => openInquiryWithInterest("Product / Web / App Development")}
         >
           Inquire →
         </button>
       </div>
 
       {/* ACTIVE DIVISION SIDE DOTS */}
-      <div
-        className={`div-dots${activeDivIdx >= 0 ? " is-shown" : ""}`}
-        aria-label="Division navigation"
-      >
+      <div className={`div-dots${activeDivIdx >= 0 ? " is-shown" : ""}`} aria-label="Division navigation">
         {DIVISIONS.map((d, idx) => (
           <button
             key={d.name}
@@ -609,55 +608,48 @@ export default function HomePage() {
 
         <div className="hero-brand">
           <span className="hero-eyebrow">
-            <i className="live-dot" /> Technology • Innovation • Ventures
+            <i className="live-dot" aria-hidden="true" />
+            Technology • Innovation • Ventures
           </span>
           <h1 className="serif">ARVYON</h1>
           <div className="hero-divider" aria-hidden="true" />
           <p className="hero-sub">Build Beyond Boundaries.</p>
-          <span className="hero-pillars">
-            IoT &amp; AI • Full-Stack Engineering • Academy • Startup Incubation
-          </span>
-
+          <span className="hero-pillars">Learn • Develop • Innovate • Transform</span>
           <div className="hero-actions">
             <button
               type="button"
-              className="btn solid hero-primary-btn"
-              onClick={() => openInquiryWithInterest("")}
+              className="btn hero-primary-btn"
+              onClick={() => openInquiryWithInterest("Product / Web / App Development")}
             >
-              Start a Project
+              Collaborate With Us
             </button>
-            <a href="#divisions" className="btn hero-ghost-btn">
-              Explore 6 Divisions ↓
+            <a className="btn hero-ghost-btn" href="#divisions">
+              See What We Build
             </a>
           </div>
         </div>
 
-        {/* Bottom-Left Smooth-Scroll Ecosystem Pill */}
         <button
           type="button"
           className="hero-scroll-cue"
-          aria-label="Discover the Ecosystem — Scroll to explore ARVYON"
-          onClick={() => {
-            document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
-          }}
+          onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}
         >
           <span className="scroll-mouse" aria-hidden="true">
             <i />
           </span>
-          <div>
-            <strong>Discover the Ecosystem</strong>
-            <small>Scroll to explore ARVYON</small>
-          </div>
+          <span>
+            <strong>Explore Ecosystem</strong>
+            <small>Scroll to discover</small>
+          </span>
         </button>
 
-        {/* Bottom-Right Interactive Division Preview Card */}
         <div className="card">
           <div className="bar">
             <i key={slideIdx} />
           </div>
           <div className="top">
             <span>
-              0{slideIdx + 1}/0{DIVISIONS.length} • LIVE DIVISION
+              0{slideIdx + 1}/0{DIVISIONS.length}
             </span>
             <span>
               <button
@@ -689,21 +681,19 @@ export default function HomePage() {
             className="card-explore-link"
             onClick={() => setSelectedDivision(currentDivision)}
           >
-            Explore {currentDivision.name.replace("ARVYON ", "")} →
+            View Scope &amp; Deliverables →
           </button>
         </div>
       </header>
 
       {/* ABOUT */}
       <section className="about dk" id="about">
-        <div>
+      
           <div className="logo">
             <img src={LOGO_SRC} alt="ARVYON – Technology, Innovation, Ventures" />
           </div>
-          <a className="btn" href="#divisions">
-            Our divisions
-          </a>
-        </div>
+
+      
         <div>
           <p id="ab" ref={aboutRef}>
             {ABOUT_WORDS.map((word, idx) => (
@@ -845,8 +835,23 @@ export default function HomePage() {
         </section>
       ))}
 
-      {/* VERTICALS RAIL (Pauses ONLY when cursor enters .rail cards/tabs) */}
-      <section className="sv lt" id="verticals">
+      {/* VERTICALS RAIL */}
+      <section
+        className="sv lt"
+        id="verticals"
+        onMouseEnter={() => {
+          isRailPausedRef.current = true;
+        }}
+        onMouseLeave={() => {
+          isRailPausedRef.current = false;
+        }}
+        onTouchStart={() => {
+          isRailPausedRef.current = true;
+        }}
+        onTouchEnd={() => {
+          isRailPausedRef.current = false;
+        }}
+      >
         <div className="hd">
           <h2>What we do</h2>
           <p>
@@ -870,22 +875,7 @@ export default function HomePage() {
             </button>
           </div>
         </div>
-        <div
-          className="rail"
-          ref={railRef}
-          onMouseEnter={() => {
-            isRailPausedRef.current = true;
-          }}
-          onMouseLeave={() => {
-            isRailPausedRef.current = false;
-          }}
-          onTouchStart={() => {
-            isRailPausedRef.current = true;
-          }}
-          onTouchEnd={() => {
-            isRailPausedRef.current = false;
-          }}
-        >
+        <div className="rail" ref={railRef}>
           {VERTICALS.map((w, i) => (
             <article className="sc" key={w.title}>
               <div>
@@ -1047,7 +1037,7 @@ export default function HomePage() {
           <button
             type="button"
             className="btn solid"
-            onClick={() => openInquiryWithInterest("")}
+            onClick={() => openInquiryWithInterest("General / Partnership Inquiry")}
           >
             Contact us
           </button>
@@ -1064,7 +1054,7 @@ export default function HomePage() {
         <button
           type="button"
           className="btn"
-          onClick={() => openInquiryWithInterest("")}
+          onClick={() => openInquiryWithInterest("Product / Web / App Development")}
         >
           Start a project
         </button>
@@ -1131,7 +1121,7 @@ export default function HomePage() {
               <button
                 type="button"
                 className="footer-link-btn"
-                onClick={() => openInquiryWithInterest("")}
+                onClick={() => openInquiryWithInterest("General / Partnership Inquiry")}
               >
                 Contact
               </button>
@@ -1312,7 +1302,7 @@ export default function HomePage() {
                     <input
                       type="text"
                       required
-                      placeholder="Enter your full name"
+                      placeholder="Atharv / Priya"
                       value={inquiryForm.name}
                       onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })}
                     />
@@ -1334,7 +1324,7 @@ export default function HomePage() {
                     College / Company / Startup
                     <input
                       type="text"
-                      placeholder="Organization or institution"
+                      placeholder="Optional"
                       value={inquiryForm.organization}
                       onChange={(e) =>
                         setInquiryForm({ ...inquiryForm, organization: e.target.value })
@@ -1342,39 +1332,23 @@ export default function HomePage() {
                     />
                   </label>
                   <label>
-                    Area of Interest *
+                    Area of Interest
                     <select
-                      required
                       value={inquiryForm.interest}
-                      onChange={(e) => {
-                        setInquiryForm({ ...inquiryForm, interest: e.target.value });
-                        if (e.target.value !== "Other") setCustomInterest("");
-                      }}
+                      onChange={(e) => setInquiryForm({ ...inquiryForm, interest: e.target.value })}
                     >
-                      <option value="" disabled hidden />
-                      {INTEREST_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                      <option value="Other">Other (Write your own)</option>
+                      <option>Product / Web / App Development</option>
+                      <option>IoT &amp; Edge AI Bootcamp</option>
+                      <option>Full-Stack Product Engineering Sprint</option>
+                      <option>Zero-to-One Prototype &amp; Venture Lab</option>
+                      <option>Institutional Workshop / Bootcamp</option>
+                      <option>Student Bootcamp / Career Guidance</option>
+                      <option>Startup Mentoring / ARVYON Ventures</option>
+                      <option>Cybersecurity Audit / Training</option>
+                      <option>Sponsorship / Community Partnership</option>
                     </select>
                   </label>
                 </div>
-
-                {isCustomInterest && (
-                  <label>
-                    Specify Your Area of Interest *
-                    <input
-                      type="text"
-                      required
-                      autoFocus
-                      placeholder="Write your topic, service, or collaboration idea..."
-                      value={customInterest}
-                      onChange={(e) => setCustomInterest(e.target.value)}
-                    />
-                  </label>
-                )}
 
                 <label>
                   Brief Overview *
