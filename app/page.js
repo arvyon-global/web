@@ -8,7 +8,7 @@ const WEB3FORMS_KEY = "";
 const DIVISIONS = [
   {
     name: "ARVYON Tech",
-    tags: "IoT • AI • Robotics • Cybersecurity",
+    tags: "IoT • AI • Robotics ",
     desc: "Explore technologies and create practical solutions to real-world problems.",
     c1: "#2f6bff",
     c2: "#0b1a5c",
@@ -37,7 +37,7 @@ const DIVISIONS = [
   {
     name: "ARVYON Academy",
     tags: "Training • Workshops • Career Guidance",
-    desc: "Hands-on learning that gives learners direction, confidence and demonstrable skills.",
+    desc: "Learning that gives learners direction, confidence and demonstrable skills.",
     c1: "#ff8a1f",
     c2: "#4a1a05",
     img: "/divisions/academy.jpg",
@@ -107,7 +107,7 @@ const VERTICALS = [
   },
   {
     title: "Learning & Skill Development",
-    kw: "Hands-on workshops • Online and offline sessions • Expert lectures • Institutional training",
+    kw: "workshops • Online sessions • Expert lectures • Institutional training",
     desc: "Make emerging technologies accessible through practical, hands-on learning.",
     img: "/verticals/learning.jpg",
   },
@@ -202,7 +202,76 @@ const FLAGSHIP_PROGRAMS = [
     interest: "Zero-to-One Prototype & Venture Lab",
   },
 ];
+const PROJECT_CATEGORIES = ["All", "IoT & Hardware", "AI & Robotics", "Web & Apps"];
 
+const PROJECTS = [
+  {
+    id: "energy-grid",
+    category: "IoT & Hardware",
+    badge: "Flagship R&D Build",
+    title: "Smart Campus Energy & Telemetry Grid",
+    unit: "ARVYON Tech × Innovate",
+    desc: "Distributed ESP32 current-sensing nodes streaming real-time MQTT telemetry to an edge gateway with automated load alerts and live Next.js analytics.",
+    metrics: "99.4% Uptime • 18% Peak Load Reduction",
+    stack: ["ESP32", "MQTT", "InfluxDB", "Next.js"],
+    img: "/projects/energy-grid.jpg",
+  },
+  {
+    id: "autonomous-rover",
+    category: "AI & Robotics",
+    badge: "Vision & Autonomy",
+    title: "Autonomous Indoor Navigation Rover",
+    unit: "ARVYON Tech",
+    desc: "Custom 3D-printed chassis running ROS and edge computer vision for real-time obstacle avoidance and object tracking.",
+    metrics: "30 FPS Edge Inference • Sub-5cm Precision",
+    stack: ["ROS", "OpenCV", "Embedded C", "3D Printing"],
+    img: "/projects/rover.jpg",
+  },
+  {
+    id: "campus-portal",
+    category: "Web & Apps",
+    badge: "Production Platform",
+    title: "ARVYON Ecosystem & Event OS",
+    unit: "ARVYON Digital",
+    desc: "Full-stack cohort management, hackathon team matching, live evaluation leaderboards, and verifiable digital credentials.",
+    metrics: "Zero-Downtime Cloud • Role-Based Auth",
+    stack: ["React", "Node.js", "PostgreSQL", "Cloud"],
+    img: "/projects/portal.jpg",
+  },
+  {
+    id: "predictive-maintenance",
+    category: "AI & Robotics",
+    badge: "Industrial Edge AI",
+    title: "Vibration & Thermal Anomaly Detector",
+    unit: "ARVYON Innovate",
+    desc: "TinyML acoustic and accelerometer model running on low-power microcontrollers to flag motor wear before failure.",
+    metrics: "On-Device TinyML • <15ms Latency",
+    stack: ["TinyML", "Python", "ARM Cortex", "BLE"],
+    img: "/projects/anomaly.jpg",
+  },
+  {
+    id: "secure-gateway",
+    category: "Web & Apps",
+    badge: "Zero-Trust Security",
+    title: "API Security Audit & Hardening Suite",
+    unit: "ARVYON Digital × Tech",
+    desc: "Automated rate-limiting, JWT rotation, and vulnerability scanning toolkit built for high-traffic student and startup apps.",
+    metrics: "OWASP Top-10 Hardened",
+    stack: ["TypeScript", "Docker", "OAuth2", "Security"],
+    img: "/projects/security.jpg",
+  },
+  {
+    id: "smart-agri",
+    category: "IoT & Hardware",
+    badge: "LoRaWAN Deployment",
+    title: "Long-Range Soil & Microclimate Node",
+    unit: "ARVYON Tech",
+    desc: "Solar-assisted LoRaWAN field sensors delivering multi-kilometer soil moisture and weather forecasting data.",
+    metrics: "4.2 km Range • 6-Month Battery",
+    stack: ["LoRaWAN", "STM32", "Solar Power", "Dashboard"],
+    img: "/projects/agri.jpg",
+  },
+];
 
 
 const IMPACT_METRICS = [
@@ -270,6 +339,7 @@ export default function HomePage() {
   const [slideIdx, setSlideIdx] = useState(0);
   const [activeStep, setActiveStep] = useState(0);
   const [activeAudience, setActiveAudience] = useState("students");
+  const [projectFilter, setProjectFilter] = useState("All");
   const [bannerVisible, setBannerVisible] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -299,13 +369,13 @@ export default function HomePage() {
   const panelBigRefs = useRef([]);
   const footerBannerRef = useRef(null);
 
-  // Hero card 5-second auto-advance
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSlideIdx((prev) => (prev + 1) % DIVISIONS.length);
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, [slideIdx]);
+// Hero card 5-second auto-advance
+useEffect(() => {
+  const timer = setTimeout(() => {
+    setSlideIdx((prev) => (prev + 1) % DIVISIONS.length);
+  }, 5000);
+  return () => clearTimeout(timer);
+}, [slideIdx]);
 
   // Slow continuous auto-slide animation for the Verticals rail
   useEffect(() => {
@@ -506,11 +576,17 @@ export default function HomePage() {
     setNewsletterEmail("");
   };
 
-  const currentDivision = DIVISIONS[slideIdx];
-  const currentAudience =
-    AUDIENCE_PATHS.find((item) => item.id === activeAudience) || AUDIENCE_PATHS[0];
+ const currentDivision = DIVISIONS[slideIdx];
+const currentAudience =
+  AUDIENCE_PATHS.find((item) => item.id === activeAudience) || AUDIENCE_PATHS[0];
 
-  return (
+const filteredProjects =
+  projectFilter === "All"
+    ? PROJECTS
+    : PROJECTS.filter((item) => item.category === projectFilter);
+const bentoProjects = filteredProjects.slice(0, 3);
+
+return (
     <>
       <div className="cur" ref={cursorRef} />
 
@@ -702,7 +778,7 @@ export default function HomePage() {
           </p>
           <p className="sub">
             We connect students, professionals, institutions, industry experts, developers,
-            innovators and entrepreneurs through hands-on learning, mentoring, expert sessions,
+            innovators and entrepreneurs through learning, mentoring, expert sessions,
             partnerships, development and community.
           </p>
         </div>
@@ -854,9 +930,9 @@ export default function HomePage() {
       >
         <div className="hd">
           <h2>What we do</h2>
-          <p>
-            Six connected verticals, from technology and development to learning, careers, startups
-            and community.
+          <p>  
+       Six connected domains, bridging deep-tech R&D and digital engineering with skill development, 
+       career growth, ventures, and community.
           </p>
           <div className="ar">
             <button
@@ -936,6 +1012,80 @@ export default function HomePage() {
               >
                 Request Syllabus / Book →
               </button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+{/* INTERACTIVE FILTER TABS + BENTO SHOWCASE GRID */}
+      <section className="bento-sec dk" id="projects">
+        <div className="bento-hd">
+          <div>
+            <span className="stack-label">SELECTED BUILDS</span>
+            <h2 className="serif">Engineered inside ARVYON.</h2>
+          </div>
+
+          <div className="bento-tabs" role="tablist" aria-label="Filter projects by domain">
+            {PROJECT_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={projectFilter === cat}
+                className={`audience-tab${projectFilter === cat ? " is-active" : ""}`}
+                onClick={() => setProjectFilter(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="bento-grid">
+          {bentoProjects.map((proj, idx) => (
+            <article
+              key={proj.id}
+              className={`bento-card${idx === 0 ? " bento-featured" : ""}`}
+            >
+              <div className="bento-media">
+                {proj.img && (
+                  <img
+                    src={proj.img}
+                    alt={proj.title}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                )}
+                <div className="bento-badges">
+                  <span className="bento-cat">{proj.category}</span>
+                  <span className="bento-status">{proj.badge}</span>
+                </div>
+              </div>
+
+              <div className="bento-content">
+                <div className="bento-meta-top">
+                  <small>{proj.unit}</small>
+                  <span>{proj.metrics}</span>
+                </div>
+                <h3>{proj.title}</h3>
+                <p>{proj.desc}</p>
+
+                <div className="bento-footer">
+                  <div className="program-tags">
+                    {proj.stack.map((tech) => (
+                      <span key={tech}>{tech}</span>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="card-explore-link"
+                    onClick={() => openInquiryWithInterest(`Build Similar: ${proj.title}`)}
+                  >
+                    Build Similar →
+                  </button>
+                </div>
+              </div>
             </article>
           ))}
         </div>
