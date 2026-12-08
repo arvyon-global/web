@@ -42,7 +42,7 @@ const DIVISIONS = [
     c2: "#4a1a05",
     img: "/divisions/academy.jpg",
     deliverables: [
-      "Hands-on IoT, Robotics, AI & Full-Stack institutional bootcamps",
+      "IoT, Robotics, AI & Full-Stack institutional bootcamps",
       "1-on-1 career roadmaps, technical interview prep & portfolio reviews",
       "Faculty development programs & industry-aligned lab curricula",
     ],
@@ -108,7 +108,7 @@ const VERTICALS = [
   {
     title: "Learning & Skill Development",
     kw: "workshops • Online sessions • Expert lectures • Institutional training",
-    desc: "Make emerging technologies accessible through practical, hands-on learning.",
+    desc: "Make emerging technologies accessible through practical,learning.",
     img: "/verticals/learning.jpg",
   },
   {
@@ -139,7 +139,7 @@ const AUDIENCE_PATHS = [
     summary:
       "Build deployable IoT, AI, robotics, and full-stack projects with direct mentor feedback and career roadmaps.",
     outcomes: [
-      "Hands-on hardware & software lab sprints",
+      "Hardware & software lab sprints",
       "Portfolio-ready capstone prototypes & GitHub codebases",
       "1-on-1 career guidance, resume & technical interview prep",
     ],
@@ -178,7 +178,7 @@ const AUDIENCE_PATHS = [
 
 const FLAGSHIP_PROGRAMS = [
   {
-    badge: "3-Day Hands-On Lab",
+    badge: "3-Day Lab",
     title: "IoT & Edge AI Bootcamp",
     division: "ARVYON Tech × Academy",
     desc: "Build end-to-end sensor-to-cloud hardware nodes using ESP32, MQTT telemetry, and real-time computer vision.",
@@ -277,7 +277,7 @@ const PROJECTS = [
 const IMPACT_METRICS = [
   { value: "06", label: "Connected Ecosytems", sub: "Hardware, software, R&D & venture launch" },
   { value: "360°", label: "Learn → Build → Launch", sub: "End-to-end execution framework" },
-  { value: "100%", label: "Hands-On Outcomes", sub: "Working prototypes & live deployments" },
+  { value: "100%", label: "Outcomes", sub: "Working prototypes & live deployments" },
   { value: "24/7", label: "Builder Ecosystem", sub: "Students, mentors, colleges & startups" },
 ];
 
@@ -298,7 +298,7 @@ const STEPS = [
   },
   {
     title: "Select one flagship program",
-    desc: "For example: an IoT + AI hands-on workshop or a project-building bootcamp.",
+    desc: "For example: an IoT + AI workshop or a project-building bootcamp.",
   },
   {
     title: "Define the offer",
