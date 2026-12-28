@@ -23,20 +23,37 @@ export const viewport = {
 };
 
 export const metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
+  alternates: {
+    canonical: "/",
+  },
   title: "ARVYON — Technology • Innovation • Ventures",
   description:
-    "Build Beyond Boundaries. ARVYON connects learners, developers, institutions, and founders across IoT, AI, Robotics, Full-Stack Development, and Startup Incubation.",
+    "ARVYON helps students, institutions, and early teams learn, prototype, and build useful technology.",
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
   },
   openGraph: {
-    title: "ARVYON — Build Beyond Boundaries",
+    title: "ARVYON - Learn, build, and move ideas forward",
     description:
       "Learn • Develop • Innovate • Transform. Explore ARVYON Tech, Digital, Academy, Innovate, Ventures, and Community.",
     images: ["/card.jpeg"],
+    description:
+      "ARVYON helps students, institutions, and early teams learn, prototype, and build useful technology.",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "ARVYON - Learn, build, and move ideas forward",
+    description:
+      "Workshops, prototypes, software, and practical support for people building their next thing.",
+    images: ["/card.jpeg"],
+  },
+  // Keep the browser title aligned with the final positioning statement.
+  title: "ARVYON — Learn, build, and move ideas forward",
 };
 
 export default function RootLayout({ children }) {

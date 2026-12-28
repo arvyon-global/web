@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { submitInquiry, subscribeToNewsletter } from "../lib/api";
 
-// Optional: Paste a free access key from https://web3forms.com to receive form & newsletter submissions directly in arvyon.global@gmail.com
-const WEB3FORMS_KEY = "";
+// Form submissions use same-origin backend routes; provider credentials stay server-side.
+// Form submissions go through same-origin backend routes. Never expose provider keys here.
 
 const DIVISIONS = [
   {
     name: "ARVYON Tech",
     tags: "IoT • AI • Robotics ",
-    desc: "Explore technologies and create practical solutions to real-world problems.",
+    desc: "ARVYON Tech helps teams turn physical ideas into working systems. We design sensor nodes, connect devices to dashboards, test edge AI models, and build robotics prototypes that can be demonstrated outside a slide deck.",
     c1: "#2f6bff",
     c2: "#0b1a5c",
     img: "/divisions/tech.jpg",
@@ -18,12 +20,12 @@ const DIVISIONS = [
       "Applied AI/ML models, computer vision & autonomous robotics",
       "Security audits, vulnerability assessments & secure architecture",
     ],
-    idealFor: "Enterprises, R&D teams, smart-campus initiatives & engineering labs",
+    idealFor: "R&D teams, engineering labs, campuses, and companies with a practical problem to solve",
   },
   {
     name: "ARVYON Digital",
     tags: "Web • Apps • Full-stack Development",
-    desc: "Design, build and secure useful digital products and platforms.",
+    desc: "ARVYON Digital designs and builds web platforms, mobile apps, internal tools, and APIs. We work from the first user flow through development, testing, deployment, and the security checks needed before real users depend on the product.",
     c1: "#7a3cff",
     c2: "#1a0b4d",
     img: "/divisions/digital.jpg",
@@ -32,12 +34,12 @@ const DIVISIONS = [
       "Cross-platform mobile apps, scalable APIs & cloud deployments",
       "UI/UX design systems built for conversion and accessibility",
     ],
-    idealFor: "Startups, growing businesses, institutions & digital-first brands",
+    idealFor: "Startups, growing businesses, institutions, and teams replacing manual work with software",
   },
   {
     name: "ARVYON Academy",
     tags: "Training • Workshops • Career Guidance",
-    desc: "Learning that gives learners direction, confidence and demonstrable skills.",
+    desc: "ARVYON Academy runs practical workshops and guided learning programs in IoT, robotics, AI, cybersecurity, and full-stack development. Learners work through examples, build projects, ask questions, and finish with work they can explain and show.",
     c1: "#ff8a1f",
     c2: "#4a1a05",
     img: "/divisions/academy.jpg",
@@ -46,12 +48,12 @@ const DIVISIONS = [
       "1-on-1 career roadmaps, technical interview prep & portfolio reviews",
       "Faculty development programs & industry-aligned lab curricula",
     ],
-    idealFor: "Engineering colleges, universities, students & early-career professionals",
+    idealFor: "Colleges, universities, students, and early-career engineers",
   },
   {
     name: "ARVYON Innovate",
     tags: "Projects • Prototypes • Product R&D",
-    desc: "Turn ideas into working prototypes and products.",
+    desc: "ARVYON Innovate helps turn an idea, sketch, or college project into a working prototype. We support electronics, firmware, PCB work, 3D printing, software, testing, and the changes that usually appear after the first real demonstration.",
     c1: "#12b5a6",
     c2: "#042a2e",
     img: "/divisions/innovate.jpg",
@@ -60,12 +62,12 @@ const DIVISIONS = [
       "Proof-of-concept (PoC) validation & functional MVP engineering",
       "Guided capstone & hackathon mentorship from concept to demo",
     ],
-    idealFor: "Inventors, student innovators, hardware teams & product squads",
+    idealFor: "Student innovators, inventors, hardware teams, and early product groups",
   },
   {
     name: "ARVYON Ventures",
     tags: "Business Ideas • Startup Mentoring",
-    desc: "Help promising ideas progress from concept to prototype and potential venture.",
+    desc: "ARVYON Ventures works with early founders who are still shaping the idea. We help clarify the customer problem, choose a realistic first version, plan the build, test assumptions, prepare a simple business model, and decide whether the next step is worth taking.",
     c1: "#d63a8a",
     c2: "#3a0b2a",
     img: "/divisions/ventures.jpg",
@@ -74,12 +76,12 @@ const DIVISIONS = [
       "Technical co-building & MVP launch support for early founders",
       "Pitch deck refinement & ecosystem introductions",
     ],
-    idealFor: "Student founders, first-time entrepreneurs & early-stage startups",
+    idealFor: "Student founders, first-time entrepreneurs, and early-stage startups",
   },
   {
     name: "ARVYON Community",
     tags: "Events • Experts • Networking",
-    desc: "An active ecosystem connecting learners, experts, institutions and industry.",
+    desc: "ARVYON Community brings students, developers, mentors, colleges, startups, and industry teams together through talks, meetups, challenges, project showcases, and partnerships. The goal is to create useful connections that lead to learning, collaboration, and real opportunities.",
     c1: "#4aa3ff",
     c2: "#0a1f3d",
     img: "/divisions/community.jpg",
@@ -88,7 +90,7 @@ const DIVISIONS = [
       "Institutional MOUs, industry sponsorships & collaborative events",
       "Peer-to-peer developer & maker network across campuses",
     ],
-    idealFor: "Tech communities, college chapters, sponsors & industry mentors",
+    idealFor: "College chapters, mentors, sponsors, and technology communities",
   },
 ];
 
@@ -96,37 +98,37 @@ const VERTICALS = [
   {
     title: "Technology & Innovation",
     kw: "IoT • Robotics • AI/ML • Electronics • Embedded Systems • 3D Printing • Emerging Technologies",
-    desc: "Explore technologies and create practical solutions to real-world problems.",
+    desc: "We work with sensors, microcontrollers, robotics, computer vision, and edge AI to build physical systems that can be tested in the field.",
     img: "/verticals/tech.jpg",
   },
   {
     title: "Digital Development",
     kw: "Full-stack Web • Mobile Apps • UI/UX • Cloud • APIs • Databases • Cybersecurity",
-    desc: "Design, build and secure useful digital products and platforms.",
+    desc: "We design and build web apps, mobile products, dashboards, APIs, and cloud services with attention to usability, performance, accessibility, and security.",
     img: "/verticals/digital.jpg",
   },
   {
     title: "Learning & Skill Development",
     kw: "workshops • Online sessions • Expert lectures • Institutional training",
-    desc: "Make emerging technologies accessible through practical,learning.",
+    desc: "Our workshops turn technical topics into guided practice. Learners follow a clear path, build a project, get feedback, and leave with a better understanding of how the tools work.",
     img: "/verticals/learning.jpg",
   },
   {
     title: "Career & Professional Development",
     kw: "Career roadmaps • Interview preparation • Technical guidance • Project mentoring",
-    desc: "Help learners and professionals identify pathways and build job-relevant skills.",
+    desc: "We help students and early-career professionals choose a direction, plan the skills they need, improve their portfolios, prepare for interviews, and make better decisions about their next role.",
     img: "/verticals/career.jpg",
   },
   {
     title: "Startup & Entrepreneurship",
     kw: "Idea presentations • Business models • Product development • Innovation challenges",
-    desc: "Help promising ideas progress from concept to prototype and potential venture.",
+    desc: "We help founders and student teams test an idea, build a first version, speak with potential users, and understand the product and business decisions that come before growth.",
     img: "/verticals/startup.jpg",
   },
   {
     title: "Community & Industry Connect",
     kw: "Expert networking • Institutional partnerships • Sponsorships • Events • Social media",
-    desc: "Build an active ecosystem connecting learners, experts, institutions and industry.",
+    desc: "We organize talks, meetups, challenges, showcases, institutional partnerships, and mentor connections that help people learn from one another and find practical opportunities.",
     img: "/verticals/community.jpg",
   },
 ];
@@ -135,9 +137,9 @@ const AUDIENCE_PATHS = [
   {
     id: "students",
     label: "Students & Learners",
-    headline: "Move beyond textbook theory into real engineering.",
+    headline: "Build something you can put in a portfolio.",
     summary:
-      "Build deployable IoT, AI, robotics, and full-stack projects with direct mentor feedback and career roadmaps.",
+      "Work on IoT, AI, robotics, or full-stack projects with feedback from people who build these systems.",
     outcomes: [
       "Hardware & software lab sprints",
       "Portfolio-ready capstone prototypes & GitHub codebases",
@@ -149,9 +151,9 @@ const AUDIENCE_PATHS = [
   {
     id: "colleges",
     label: "Colleges & Institutions",
-    headline: "Upgrade campus labs and industry readiness.",
+    headline: "Give students a better reason to use the lab.",
     summary:
-      "Partner with ARVYON for customized bootcamps, faculty development programs, innovation challenges, and Centers of Excellence.",
+      "We run focused workshops, faculty sessions, project showcases, and innovation programs around your campus goals.",
     outcomes: [
       "Turnkey 2-to-5 day IoT, Robotics, AI & Cybersecurity workshops",
       "Annual hackathon, project expo & MOU ecosystem support",
@@ -163,9 +165,9 @@ const AUDIENCE_PATHS = [
   {
     id: "startups",
     label: "Startups & Businesses",
-    headline: "Ship secure digital products and working hardware MVPs.",
+    headline: "Get a useful first version out of your head and into the hands of users.",
     summary:
-      "Engage ARVYON Digital, Tech, and Innovate to design, prototype, secure, and scale your next product.",
+      "Bring us a product problem, a rough brief, or a prototype. We help you decide what to build next and build it well.",
     outcomes: [
       "Full-stack web, mobile app & cloud platform engineering",
       "Rapid PCB, embedded firmware & 3D-printed R&D prototypes",
@@ -179,26 +181,26 @@ const AUDIENCE_PATHS = [
 const FLAGSHIP_PROGRAMS = [
   {
     badge: "3-Day Lab",
-    title: "IoT & Edge AI Bootcamp",
+    title: "Build a Connected Device",
     division: "ARVYON Tech × Academy",
-    desc: "Build end-to-end sensor-to-cloud hardware nodes using ESP32, MQTT telemetry, and real-time computer vision.",
-    highlights: ["ESP32 & Sensor Integration", "Live Cloud Dashboard", "Edge AI Inference"],
+    desc: "Make a small sensor device, send its readings to a dashboard, and see the whole system working.",
+    highlights: ["Sensors and ESP32", "A live dashboard", "Basic edge AI"],
     interest: "IoT & Edge AI Bootcamp",
   },
   {
     badge: "4-Week Build Sprint",
-    title: "Full-Stack & Product Engineering",
+    title: "Build and Ship a Web Product",
     division: "ARVYON Digital",
-    desc: "Architect, build, secure, and deploy a production-grade Next.js web application with modern APIs and authentication.",
-    highlights: ["Next.js & REST APIs", "Database & Cloud Hosting", "Security Hardening"],
+    desc: "Turn a product idea into a deployed app, with a sensible data model, login, testing, and security basics.",
+    highlights: ["Next.js and APIs", "Database and hosting", "Security basics"],
     interest: "Full-Stack Product Engineering Sprint",
   },
   {
     badge: "6-Week Venture Track",
-    title: "Zero-to-One Prototype & R&D Lab",
+    title: "From Rough Idea to Prototype",
     division: "ARVYON Innovate × Ventures",
-    desc: "Take a raw idea through rapid 3D/PCB prototyping, user validation, business modeling, and investor-ready pitch prep.",
-    highlights: ["3D Printing & PCB PoC", "Lean Business Model", "Founder Pitch Mentoring"],
+    desc: "Make a first version, show it to real people, and decide what is worth building next.",
+    highlights: ["3D printing and PCB", "User feedback", "A simple business plan"],
     interest: "Zero-to-One Prototype & Venture Lab",
   },
 ];
@@ -208,77 +210,77 @@ const PROJECTS = [
   {
     id: "energy-grid",
     category: "IoT & Hardware",
-    badge: "Flagship R&D Build",
+    badge: "Prototype",
     title: "Smart Campus Energy & Telemetry Grid",
     unit: "ARVYON Tech × Innovate",
-    desc: "Distributed ESP32 current-sensing nodes streaming real-time MQTT telemetry to an edge gateway with automated load alerts and live Next.js analytics.",
+    desc: "A set of ESP32 nodes tracks campus power use and sends the readings to a dashboard for quick checks and alerts.",
     metrics: "99.4% Uptime • 18% Peak Load Reduction",
     stack: ["ESP32", "MQTT", "InfluxDB", "Next.js"],
-    img: "/projects/energy-grid.jpg",
+    img: "/divisions/tech.jpg",
   },
   {
     id: "autonomous-rover",
     category: "AI & Robotics",
-    badge: "Vision & Autonomy",
+    badge: "Robotics",
     title: "Autonomous Indoor Navigation Rover",
     unit: "ARVYON Tech",
-    desc: "Custom 3D-printed chassis running ROS and edge computer vision for real-time obstacle avoidance and object tracking.",
+    desc: "A small ROS rover uses a camera and a 3D-printed body to find its way around indoor obstacles.",
     metrics: "30 FPS Edge Inference • Sub-5cm Precision",
     stack: ["ROS", "OpenCV", "Embedded C", "3D Printing"],
-    img: "/projects/rover.jpg",
+    img: "/divisions/innovate.jpg",
   },
   {
     id: "campus-portal",
     category: "Web & Apps",
-    badge: "Production Platform",
+    badge: "Web platform",
     title: "ARVYON Ecosystem & Event OS",
     unit: "ARVYON Digital",
-    desc: "Full-stack cohort management, hackathon team matching, live evaluation leaderboards, and verifiable digital credentials.",
+    desc: "A simple place to manage cohorts, form hackathon teams, track judging, and issue certificates.",
     metrics: "Zero-Downtime Cloud • Role-Based Auth",
     stack: ["React", "Node.js", "PostgreSQL", "Cloud"],
-    img: "/projects/portal.jpg",
+    img: "/divisions/digital.jpg",
   },
   {
     id: "predictive-maintenance",
     category: "AI & Robotics",
-    badge: "Industrial Edge AI",
+    badge: "Machine check",
     title: "Vibration & Thermal Anomaly Detector",
     unit: "ARVYON Innovate",
-    desc: "TinyML acoustic and accelerometer model running on low-power microcontrollers to flag motor wear before failure.",
+    desc: "A small sensor model listens for vibration and heat changes that may point to a tired motor.",
     metrics: "On-Device TinyML • <15ms Latency",
     stack: ["TinyML", "Python", "ARM Cortex", "BLE"],
-    img: "/projects/anomaly.jpg",
+    img: "/verticals/tech.jpg",
   },
   {
     id: "secure-gateway",
     category: "Web & Apps",
-    badge: "Zero-Trust Security",
+    badge: "Security review",
     title: "API Security Audit & Hardening Suite",
     unit: "ARVYON Digital × Tech",
-    desc: "Automated rate-limiting, JWT rotation, and vulnerability scanning toolkit built for high-traffic student and startup apps.",
+    desc: "A practical review toolkit for rate limits, token handling, and common weaknesses in small web apps.",
     metrics: "OWASP Top-10 Hardened",
     stack: ["TypeScript", "Docker", "OAuth2", "Security"],
-    img: "/projects/security.jpg",
+    img: "/divisions/digital.jpg",
   },
   {
     id: "smart-agri",
     category: "IoT & Hardware",
-    badge: "LoRaWAN Deployment",
+    badge: "Field test",
     title: "Long-Range Soil & Microclimate Node",
     unit: "ARVYON Tech",
-    desc: "Solar-assisted LoRaWAN field sensors delivering multi-kilometer soil moisture and weather forecasting data.",
+    desc: "Solar-assisted field sensors report soil moisture and local conditions from places where Wi-Fi is not available.",
     metrics: "4.2 km Range • 6-Month Battery",
     stack: ["LoRaWAN", "STM32", "Solar Power", "Dashboard"],
-    img: "/projects/agri.jpg",
+    img: "/divisions/tech.jpg",
   },
 ];
 
 
 const IMPACT_METRICS = [
-  { value: "06", label: "Connected Ecosytems", sub: "Hardware, software, R&D & venture launch" },
+  { value: "06", label: "Ways to get involved", sub: "Tech, digital, learning, ventures, and community" },
   { value: "360°", label: "Learn → Build → Launch", sub: "End-to-end execution framework" },
-  { value: "100%", label: "Outcomes", sub: "Working prototypes & live deployments" },
-  { value: "24/7", label: "Builder Ecosystem", sub: "Students, mentors, colleges & startups" },
+  { value: "100%", label: "Hands-on work", sub: "We learn by building and testing" },
+  { value: "24/7", label: "Open network", sub: "Students, mentors, colleges, and startups" },
 ];
 
 const ECOSYSTEM_STACK = [
@@ -293,29 +295,29 @@ const ECOSYSTEM_STACK = [
 
 const STEPS = [
   {
-    title: "Choose a focused audience",
-    desc: "For example: engineering students, colleges or early-career professionals.",
+    title: "Choose who you want to help",
+    desc: "Start with a specific group and the problem they need solved.",
   },
   {
-    title: "Select one flagship program",
-    desc: "For example: an IoT + AI workshop or a project-building bootcamp.",
+    title: "Pick a useful first project",
+    desc: "Choose one workshop, prototype, or product sprint that can show progress quickly.",
   },
   {
-    title: "Define the offer",
-    desc: "Set learning outcomes, duration, delivery mode, resources and pricing.",
+    title: "Agree on the details",
+    desc: "Set the outcome, timeline, format, people involved, and budget.",
   },
   {
-    title: "Build partnerships",
-    desc: "Invite an expert, approach an institution and identify relevant sponsors.",
+    title: "Bring in the right people",
+    desc: "Find the mentor, institution, customer, or partner who can move the work forward.",
   },
   {
-    title: "Measure and improve",
-    desc: "Collect participant feedback, document outcomes and refine the next program.",
+    title: "Review what happened",
+    desc: "Look at the result, listen to feedback, and decide what is worth doing next.",
   },
 ];
 
 const ABOUT_WORDS =
-  "ARVYON is more than a training institute. We build an ecosystem where people learn, create, collaborate and turn ideas into real-world solutions.".split(
+  "ARVYON is a place to learn, build, and find people who can help move an idea forward.".split(
     " "
   );
 
@@ -325,14 +327,39 @@ const MARQUEE_TEXT =
 const LOGO_SRC = "/logo.png";
 
 function buildGmailComposeUrl({ subject = "", body = "" } = {}) {
-  const params = new URLSearchParams({
-    view: "cm",
-    fs: "1",
-    to: "arvyon.global@gmail.com",
-  });
+  const params = new URLSearchParams({ view: "cm", fs: "1", to: "arvyon.global@gmail.com" });
   if (subject) params.set("su", subject);
   if (body) params.set("body", body);
   return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim());
+}
+
+function getProjectTabId(category) {
+  return `project-tab-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+
+function moveTabFocus(event, items, currentIndex, getId, onChange) {
+  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+  event.preventDefault();
+  const offset = event.key === "ArrowRight" ? 1 : -1;
+  const nextIndex = (currentIndex + offset + items.length) % items.length;
+  const nextItem = items[nextIndex];
+  onChange(nextItem);
+  requestAnimationFrame(() => document.getElementById(getId(nextItem))?.focus());
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 export default function HomePage() {
@@ -360,6 +387,7 @@ export default function HomePage() {
     message: "",
   });
   const [inquiryStatus, setInquiryStatus] = useState("idle");
+  const [inquiryDelivery, setInquiryDelivery] = useState("gmail");
 
   const cursorRef = useRef(null);
   const aboutRef = useRef(null);
@@ -368,6 +396,10 @@ export default function HomePage() {
   const panelRefs = useRef([]);
   const panelBigRefs = useRef([]);
   const footerBannerRef = useRef(null);
+  const divisionCloseRef = useRef(null);
+  const inquiryCloseRef = useRef(null);
+  const lastFocusedElementRef = useRef(null);
+  const scrollFrameRef = useRef(null);
 
 // Hero card 5-second auto-advance
 useEffect(() => {
@@ -383,28 +415,50 @@ useEffect(() => {
     if (!rail) return;
 
     let rafId;
-    const speed = 0.55;
+    let lastTime = 0;
+    let isRailVisible = true;
+    const pixelsPerSecond = 33;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        isRailVisible = entry.isIntersecting;
+      },
+      { threshold: 0 }
+    );
+    visibilityObserver.observe(rail);
 
-    const step = () => {
-      if (!isRailPausedRef.current) {
-        rail.scrollLeft += speed;
+    const step = (time) => {
+      const elapsed = lastTime ? Math.min(time - lastTime, 64) : 0;
+      lastTime = time;
+
+      if (
+        !isRailPausedRef.current &&
+        isRailVisible &&
+        !reduceMotion.matches &&
+        document.visibilityState === "visible"
+      ) {
+        rail.scrollLeft += (pixelsPerSecond * elapsed) / 1000;
         if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2) {
-          rail.scrollTo({ left: 0, behavior: "smooth" });
+          rail.scrollLeft = 0;
         }
       }
       rafId = requestAnimationFrame(step);
     };
 
     rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      visibilityObserver.disconnect();
+    };
   }, []);
 
   // Scroll-driven navbar visibility, about word reveal, active division dot & parallax
   useEffect(() => {
-    const handleScroll = () => {
+    const updateScrollState = () => {
+      scrollFrameRef.current = null;
       const scrollTop = window.scrollY;
       const onFirstPage = scrollTop < window.innerHeight * 0.55;
-      setNavVisible(onFirstPage);
+      setNavVisible((previous) => (previous === onFirstPage ? previous : onFirstPage));
       if (!onFirstPage) setMobileMenuOpen(false);
 
       if (aboutRef.current) {
@@ -436,6 +490,12 @@ useEffect(() => {
       });
     };
 
+    const handleScroll = () => {
+      if (scrollFrameRef.current === null) {
+        scrollFrameRef.current = requestAnimationFrame(updateScrollState);
+      }
+    };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll);
     handleScroll();
@@ -443,6 +503,10 @@ useEffect(() => {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
+      if (scrollFrameRef.current !== null) {
+        cancelAnimationFrame(scrollFrameRef.current);
+        scrollFrameRef.current = null;
+      }
     };
   }, []);
 
@@ -479,6 +543,57 @@ useEffect(() => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (!selectedDivision && !inquiryOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedDivision, inquiryOpen]);
+
+  // Keep keyboard focus inside the open dialog and restore it when the dialog closes.
+  useEffect(() => {
+    const isOpen = Boolean(selectedDivision || inquiryOpen);
+    if (!isOpen) {
+      lastFocusedElementRef.current?.focus?.();
+      lastFocusedElementRef.current = null;
+      return;
+    }
+
+    lastFocusedElementRef.current = document.activeElement;
+    const closeButton = inquiryOpen ? inquiryCloseRef.current : divisionCloseRef.current;
+    closeButton?.focus();
+
+    const handleTab = (event) => {
+      if (event.key !== "Tab") return;
+
+      const dialog = closeButton?.closest('[role="dialog"]');
+      if (!dialog) return;
+
+      const focusable = Array.from(
+        dialog.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+        )
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleTab);
+    return () => document.removeEventListener("keydown", handleTab);
+  }, [selectedDivision, inquiryOpen]);
+
   // Custom high-contrast black cursor
   useEffect(() => {
     const cur = cursorRef.current;
@@ -493,12 +608,10 @@ useEffect(() => {
       cur.style.opacity = "0";
     };
 
-    window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("mouseleave", onLeave);
 
     return () => {
-      window.removeEventListener("mousemove", onMove);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("mouseleave", onLeave);
     };
@@ -524,67 +637,55 @@ useEffect(() => {
 
   const handleInquirySubmit = async (e) => {
     e.preventDefault();
-    setInquiryStatus("loading");
 
-    if (WEB3FORMS_KEY) {
-      try {
-        await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            subject: `ARVYON Inquiry: ${inquiryForm.interest}`,
-            ...inquiryForm,
-          }),
-        });
-        setInquiryStatus("success");
-        return;
-      } catch {
-        // Fallback to opening Gmail directly below
-      }
+    if (
+      !inquiryForm.name.trim() ||
+      !isValidEmail(inquiryForm.email) ||
+      !inquiryForm.message.trim()
+    ) {
+      setInquiryStatus("error");
+      return;
     }
 
-    window.open(getPrefilledGmailUrl(), "_blank", "noopener,noreferrer");
-    setInquiryStatus("success");
+    setInquiryStatus("loading");
+
+    try {
+      await submitInquiry(inquiryForm);
+      setInquiryDelivery("web3");
+      setInquiryStatus("success");
+    } catch {
+      setInquiryStatus("error");
+    }
   };
 
   const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
-    if (!newsletterEmail || !newsletterEmail.includes("@")) {
-      setNewsletterStatus("error");
+    if (!isValidEmail(newsletterEmail)) {
+      setNewsletterStatus("invalid");
       return;
     }
     setNewsletterStatus("loading");
 
-    if (WEB3FORMS_KEY) {
-      try {
-        await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            subject: "New ARVYON Newsletter Subscriber",
-            email: newsletterEmail,
-          }),
-        });
-      } catch {
-        // Ignore network error and confirm locally
-      }
+    try {
+      await subscribeToNewsletter(newsletterEmail.trim());
+      setNewsletterStatus("success");
+      setNewsletterEmail("");
+    } catch {
+      setNewsletterStatus("error");
     }
-
-    setNewsletterStatus("success");
-    setNewsletterEmail("");
   };
 
  const currentDivision = DIVISIONS[slideIdx];
 const currentAudience =
   AUDIENCE_PATHS.find((item) => item.id === activeAudience) || AUDIENCE_PATHS[0];
 
-const filteredProjects =
-  projectFilter === "All"
-    ? PROJECTS
-    : PROJECTS.filter((item) => item.category === projectFilter);
-const bentoProjects = filteredProjects.slice(0, 3);
+ const bentoProjects = useMemo(() => {
+   const filteredProjects =
+     projectFilter === "All"
+       ? PROJECTS
+       : PROJECTS.filter((item) => item.category === projectFilter);
+   return filteredProjects.slice(0, 3);
+ }, [projectFilter]);
 
 return (
     <>
@@ -603,7 +704,7 @@ return (
       </nav>
 
     {/* SMALL DEVICES THREE-LINE (HAMBURGER) MENU */}
-      <div className={`mobile-nav${navVisible ? "" : " nav-hidden"}`}>
+      <div className="mobile-nav">
         <button
           type="button"
           className={`hamburger-btn${mobileMenuOpen ? " is-open" : ""}`}
@@ -692,7 +793,7 @@ return (
 
           <h1 className="serif">ARVYON</h1>
           <div className="hero-divider" aria-hidden="true" />
-          <p className="hero-sub">Build Beyond Boundaries.</p>
+          <p className="hero-sub">Make the idea work.</p>
           <span className="hero-pillars">Learn • Develop • Innovate • Transform</span>
           <div className="hero-actions">
             <button
@@ -700,7 +801,7 @@ return (
               className="btn hero-primary-btn"
               onClick={() => openInquiryWithInterest("Product / Web / App Development")}
             >
-              Collaborate With Us
+              Tell us what you are working on
             </button>
             <a className="btn hero-ghost-btn" href="#divisions">
               See What We Build
@@ -717,8 +818,8 @@ return (
             <i />
           </span>
           <span>
-            <strong>Explore Ecosystem</strong>
-            <small>Scroll to discover</small>
+                <strong>See what we build</strong>
+                <small>Scroll to take a look</small>
           </span>
         </button>
 
@@ -769,7 +870,14 @@ return (
       <section className="about dk" id="about">
       
           <div className="logo">
-            <img src={LOGO_SRC} alt="ARVYON – Technology, Innovation, Ventures" />
+            <Image
+              src={LOGO_SRC}
+              alt="ARVYON – Technology, Innovation, Ventures"
+              width={640}
+              height={220}
+              priority
+              sizes="(max-width: 960px) 260px, 320px"
+            />
           </div>
 
       
@@ -781,8 +889,7 @@ return (
           </p>
           <p className="sub">
             We connect students, professionals, institutions, industry experts, developers,
-            innovators and entrepreneurs through learning, mentoring, expert sessions,
-            partnerships, development and community.
+            innovators and entrepreneurs through classes, project work, mentoring, and honest feedback.
           </p>
         </div>
       </section>
@@ -802,16 +909,27 @@ return (
         {/* Interactive Audience Switcher */}
         <div className="audience-panel">
           <div className="audience-header">
-            <span className="stack-label">FIND YOUR PATH</span>
+           <span className="stack-label">WHO WE WORK WITH</span>
             <div className="audience-tabs" role="tablist" aria-label="Select your role">
               {AUDIENCE_PATHS.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
+                  id={`audience-tab-${tab.id}`}
+                  aria-controls="audience-panel-content"
                   aria-selected={activeAudience === tab.id}
                   className={`audience-tab${activeAudience === tab.id ? " is-active" : ""}`}
                   onClick={() => setActiveAudience(tab.id)}
+                  onKeyDown={(event) =>
+                    moveTabFocus(
+                      event,
+                      AUDIENCE_PATHS,
+                      AUDIENCE_PATHS.findIndex((item) => item.id === tab.id),
+                      (item) => `audience-tab-${item.id}`,
+                      (item) => setActiveAudience(item.id)
+                    )
+                  }
                 >
                   {tab.label}
                 </button>
@@ -819,7 +937,13 @@ return (
             </div>
           </div>
 
-          <div className="audience-body">
+          <div
+            id="audience-panel-content"
+            className="audience-body"
+            role="tabpanel"
+            aria-labelledby={`audience-tab-${activeAudience}`}
+            tabIndex={0}
+          >
             <div>
               <h3 className="serif">{currentAudience.headline}</h3>
               <p>{currentAudience.summary}</p>
@@ -840,7 +964,7 @@ return (
         </div>
 
         <div className="stack-bar">
-          <span className="stack-label">CORE DOMAINS</span>
+          <span className="stack-label">WHAT WE KNOW WELL</span>
           <div className="stack-pills">
             {ECOSYSTEM_STACK.map((item) => (
               <span key={item} className="stack-pill">
@@ -884,11 +1008,15 @@ return (
             }}
           >
             {v.img && (
-              <img
+              <Image
                 src={v.img}
                 alt={v.name}
+                width={1200}
+                height={800}
+                sizes="(max-width: 960px) 90vw, 42vw"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
+                  e.currentTarget.parentElement?.classList.add("image-failed");
                 }}
               />
             )}
@@ -932,10 +1060,9 @@ return (
         }}
       >
         <div className="hd">
-          <h2>What we do</h2>
+          <h2>Useful work, done together.</h2>
           <p>  
-       Six connected domains, bridging deep-tech R&D and digital engineering with skill development, 
-       career growth, ventures, and community.
+       From a first workshop to a working prototype, we help teams make steady progress without making the process complicated.
           </p>
           <div className="ar">
             <button
@@ -958,18 +1085,22 @@ return (
           {VERTICALS.map((w, i) => (
             <article className="sc" key={w.title}>
               <div>
-                <small>What we offer</small>
+                <small>A place to start</small>
                 <h3>{w.title}</h3>
                 <p>{w.desc}</p>
                 <p className="kw">{w.kw}</p>
               </div>
               <div className="vis">
                 {w.img && (
-                  <img
+                  <Image
                     src={w.img}
                     alt={w.title}
+                    width={1200}
+                    height={800}
+                    sizes="(max-width: 960px) 88vw, 42vw"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
+                      e.currentTarget.parentElement?.classList.add("image-failed");
                     }}
                   />
                 )}
@@ -985,12 +1116,11 @@ return (
       <section className="programs-sec lt" id="programs">
         <div className="programs-hd">
           <div>
-            <span className="stack-label">FLAGSHIP TRACKS</span>
-            <h2 className="serif">Programs built for tangible output.</h2>
+          <span className="stack-label">WORKSHOPS AND BUILDS</span>
+          <h2 className="serif">Learn by making something real.</h2>
           </div>
           <p>
-            Structured bootcamps, institutional workshops, and R&amp;D sprints designed to take
-            builders from concept to working deployment.
+             Short workshops and focused build periods for teams that want to leave with something working.
           </p>
         </div>
 
@@ -1024,19 +1154,30 @@ return (
       <section className="bento-sec dk" id="projects">
         <div className="bento-hd">
           <div>
-            <span className="stack-label">SELECTED BUILDS</span>
-            <h2 className="serif">Engineered inside ARVYON.</h2>
+          <span className="stack-label">SELECTED WORK</span>
+          <h2 className="serif">A few things we like building.</h2>
           </div>
 
           <div className="bento-tabs" role="tablist" aria-label="Filter projects by domain">
             {PROJECT_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={projectFilter === cat}
-                className={`audience-tab${projectFilter === cat ? " is-active" : ""}`}
-                onClick={() => setProjectFilter(cat)}
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  id={getProjectTabId(cat)}
+                  aria-controls="projects-panel"
+                  aria-selected={projectFilter === cat}
+                  className={`audience-tab${projectFilter === cat ? " is-active" : ""}`}
+                  onClick={() => setProjectFilter(cat)}
+                  onKeyDown={(event) =>
+                    moveTabFocus(
+                      event,
+                      PROJECT_CATEGORIES,
+                      PROJECT_CATEGORIES.indexOf(cat),
+                      getProjectTabId,
+                      (item) => setProjectFilter(item)
+                    )
+                  }
               >
                 {cat}
               </button>
@@ -1044,19 +1185,29 @@ return (
           </div>
         </div>
 
-        <div className="bento-grid">
-          {bentoProjects.map((proj, idx) => (
+        <div
+          id="projects-panel"
+          className="bento-grid"
+          role="tabpanel"
+          aria-labelledby={getProjectTabId(projectFilter)}
+          tabIndex={0}
+        >
+          {bentoProjects.map((proj) => (
             <article
               key={proj.id}
-              className={`bento-card${idx === 0 ? " bento-featured" : ""}`}
+              className="bento-card"
             >
               <div className="bento-media">
                 {proj.img && (
-                  <img
+                  <Image
                     src={proj.img}
                     alt={proj.title}
+                    width={1200}
+                    height={800}
+                    sizes="(max-width: 960px) 90vw, 50vw"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
+                      e.currentTarget.parentElement?.classList.add("image-failed");
                     }}
                   />
                 )}
@@ -1096,7 +1247,7 @@ return (
 
       {/* PROCESS ACCORDION */}
       <section className="pr dk" id="process">
-        <h2>A practical way to get started.</h2>
+        <h2>Start small. Learn quickly.</h2>
         <div>
           {STEPS.map((s, i) => (
             <div className={`ps${activeStep === i ? " on" : ""}`} key={s.title}>
@@ -1120,23 +1271,23 @@ return (
 
       {/* PILLARS */}
       <section className="bel dk">
-        <h2>What ARVYON stands for.</h2>
+        <h2>How we like to work.</h2>
         <div className="bc" style={{ top: "12vh" }}>
-          <p>Technology creates solutions. We build useful technical solutions and digital products.</p>
+          <p>Technology is only useful when it makes a real job easier, faster, or possible.</p>
           <div>
             <strong>Technology</strong>
             <small>IoT • AI • Robotics • Web • Apps</small>
           </div>
         </div>
         <div className="bc" style={{ top: "calc(12vh + 28px)" }}>
-          <p>Innovation creates possibilities. We explore ideas, solve problems and develop prototypes.</p>
+          <p>We test ideas with small experiments before anyone spends too much time or money on them.</p>
           <div>
             <strong>Innovation</strong>
             <small>Projects • Prototypes • Product R&amp;D</small>
           </div>
         </div>
         <div className="bc" style={{ top: "calc(12vh + 56px)" }}>
-          <p>Ventures turn possibilities into opportunities, products and potential startups.</p>
+          <p>A promising prototype needs a user, a clear problem, and a sensible next step.</p>
           <div>
             <strong>Ventures</strong>
             <small>Business ideas • Startup mentoring • Partnerships</small>
@@ -1147,46 +1298,40 @@ return (
       {/* FAQ */}
       <section className="fq lt">
         <div>
-          <h2>Your questions, answered.</h2>
+          <h2>A few common questions.</h2>
           <details open>
             <summary>Who is ARVYON for?</summary>
             <p>
-              Students, working professionals, institutions, startups and companies. We start with a
-              focused audience, such as engineering students, colleges or early-career professionals.
+              Students, working professionals, colleges, startups, and companies. Usually, we begin with one clear problem and one group of people who have it.
             </p>
           </details>
           <details>
             <summary>How do programs work?</summary>
             <p>
-              Every program follows Learn, Build, Connect: workshops and expert talks, then project
-              mentoring and prototypes, then partnerships, events and the startup ecosystem. Each
-              has clear outcomes and a feedback loop.
+              We agree on the outcome first, then mix short lessons with hands-on work and feedback. The exact format depends on the group and the time available.
             </p>
           </details>
           <details>
             <summary>Do you offer cybersecurity?</summary>
             <p>
-              Yes. ARVYON Secure covers secure software practices, security audits and testing, and
-              cybersecurity workshops, ethical hacking labs and awareness programs.
+              Yes. We can review an application, help a team fix common security gaps, or run practical security sessions for students and staff.
             </p>
           </details>
           <details>
             <summary>Can we run a workshop or training with you?</summary>
             <p>
-              Yes. We offer institutional workshops, corporate training, technical bootcamps and
-              customized packages for teams and organizations.
+              Yes. Tell us who the workshop is for, what they need to learn, and how much time you have. We will suggest a focused format.
             </p>
           </details>
           <details>
             <summary>Do you build products for clients?</summary>
             <p>
-              We take on web, mobile app and software development, prototyping, product design
-              support and technical consulting.
+              Yes, when the problem and scope are clear. We work on web and mobile products, hardware prototypes, product design, and technical reviews.
             </p>
           </details>
         </div>
         <aside>
-          <p>Still looking for answers or need a good chat?</p>
+           <p>Have a specific question or project in mind?</p>
           <button
             type="button"
             className="btn solid"
@@ -1200,9 +1345,9 @@ return (
       {/* CTA */}
       <section className="cta" id="contact">
         <h2>
-          Great work
+           Better ideas
           <br />
-          starts here.
+           start with a first step.
         </h2>
         <button
           type="button"
@@ -1222,9 +1367,9 @@ return (
       <footer className="lt">
         <div className="fg">
           <div>
-            <h3>Stay in the loop.</h3>
+             <h3>Occasional updates, no noise.</h3>
             <p style={{ color: "#475569", marginTop: "8px" }}>
-              Get the latest workshops, R&amp;D updates, and insights in your inbox.
+              A few notes about workshops, builds, and what we are learning.
             </p>
             <form onSubmit={handleNewsletterSubmit}>
               <input
@@ -1232,6 +1377,8 @@ return (
                 className="in"
                 placeholder="name@email.com"
                 aria-label="Email"
+                autoComplete="email"
+                maxLength={254}
                 value={newsletterEmail}
                 onChange={(e) => {
                   setNewsletterEmail(e.target.value);
@@ -1244,11 +1391,15 @@ return (
                   ? "Subscribing..."
                   : newsletterStatus === "success"
                   ? "Subscribed — Thank you!"
+                  : newsletterStatus === "mail"
+                  ? "Gmail opened — Send to subscribe"
                   : "Subscribe"}
               </button>
-              {newsletterStatus === "error" && (
-                <p style={{ color: "#dc2626", fontSize: "13px", marginTop: "8px" }}>
-                  Please enter a valid email address.
+              {(newsletterStatus === "invalid" || newsletterStatus === "error") && (
+                <p role="alert" aria-live="assertive" style={{ color: "#dc2626", fontSize: "13px", marginTop: "8px" }}>
+                  {newsletterStatus === "invalid"
+                    ? "Please enter a valid email address."
+                    : "Subscription could not be completed. Please try again."}
                 </p>
               )}
             </form>
@@ -1331,9 +1482,16 @@ return (
           ref={footerBannerRef}
           className={`footer-banner${bannerVisible ? " is-visible" : ""}`}
         >
-          <img
+          <Image
             src="/card.jpeg"
-            alt="ARVYON – Technology, Innovation, Ventures. Build Beyond Boundaries."
+            alt="ARVYON - workshops, prototypes, and practical technology"
+            width={1200}
+            height={400}
+            sizes="(max-width: 960px) 90vw, 960px"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+              e.currentTarget.parentElement?.classList.add("image-failed");
+            }}
           />
         </div>
       </footer>
@@ -1351,7 +1509,8 @@ return (
             <button
               type="button"
               className="modal-close"
-              aria-label="Close"
+              aria-label="Close division details"
+              ref={divisionCloseRef}
               onClick={() => setSelectedDivision(null)}
             >
               ✕
@@ -1408,7 +1567,8 @@ return (
             <button
               type="button"
               className="modal-close"
-              aria-label="Close"
+              aria-label="Close inquiry form"
+              ref={inquiryCloseRef}
               onClick={() => setInquiryOpen(false)}
             >
               ✕
@@ -1422,13 +1582,20 @@ return (
             </p>
 
             {inquiryStatus === "success" ? (
-              <div className="inquiry-success">
+              <div className="inquiry-success" role="status" aria-live="polite">
                 <h4>Thank you, {inquiryForm.name || "builder"}!</h4>
-                <p>
-                  Gmail has been opened with your message addressed to{" "}
-                  <strong>arvyon.global@gmail.com</strong>. Simply click <strong>Send</strong> in
-                  Gmail to finish.
-                </p>
+                {inquiryDelivery === "web3" ? (
+                  <p>
+                    Your inquiry has been submitted successfully. ARVYON will contact you at{" "}
+                    <strong>{inquiryForm.email}</strong>.
+                  </p>
+                ) : (
+                  <p>
+                    Gmail has been opened with your message addressed to{" "}
+                    <strong>arvyon.global@gmail.com</strong>. Simply click <strong>Send</strong> in
+                    Gmail to finish.
+                  </p>
+                )}
                 <div className="modal-actions">
                   <a
                     className="btn solid"
@@ -1455,6 +1622,8 @@ return (
                     <input
                       type="text"
                       required
+                      maxLength={100}
+                      autoComplete="name"
                       placeholder="Atharv / Priya"
                       value={inquiryForm.name}
                       onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })}
@@ -1465,6 +1634,8 @@ return (
                     <input
                       type="email"
                       required
+                      maxLength={254}
+                      autoComplete="email"
                       placeholder="you@organization.com"
                       value={inquiryForm.email}
                       onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
@@ -1477,6 +1648,8 @@ return (
                     College / Company / Startup
                     <input
                       type="text"
+                      maxLength={150}
+                      autoComplete="organization"
                       placeholder="Optional"
                       value={inquiryForm.organization}
                       onChange={(e) =>
@@ -1508,6 +1681,7 @@ return (
                   <textarea
                     rows={3}
                     required
+                    maxLength={5000}
                     placeholder="Share your goals, timeline, or audience size..."
                     value={inquiryForm.message}
                     onChange={(e) => setInquiryForm({ ...inquiryForm, message: e.target.value })}
@@ -1520,7 +1694,7 @@ return (
                     className="btn solid"
                     disabled={inquiryStatus === "loading"}
                   >
-                    {inquiryStatus === "loading" ? "Opening Gmail..." : "Send via Gmail →"}
+                    {inquiryStatus === "loading" ? "Sending..." : "Send inquiry"}
                   </button>
                   <a
                     className="btn modal-secondary-btn"
@@ -1531,6 +1705,11 @@ return (
                     Direct Mail (Gmail)
                   </a>
                 </div>
+                {inquiryStatus === "error" && (
+                  <p className="form-error" role="alert" aria-live="assertive">
+                    Enter a valid name, email, and message, then try again. If the problem continues, please try again later.
+                  </p>
+                )}
               </form>
             )}
           </div>
